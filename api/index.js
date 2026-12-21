@@ -1,24 +1,22 @@
-export const config = {
-  maxDuration: 300,
-};
+export const maxDuration = 300;
 
-export default async function handler(req) {
-  const url = new URL(req.url);
+async function proxy(request) {
+  const url = new URL(request.url);
   const targetUrl = 'https://integrate.api.nvidia.com' + url.pathname + url.search;
 
-  const headers = new Headers(req.headers);
+  const headers = new Headers(request.headers);
   headers.set('host', 'integrate.api.nvidia.com');
   headers.delete('x-forwarded-for');
   headers.delete('x-real-ip');
   headers.delete('x-vercel-ip-country');
 
   const fetchOptions = {
-    method: req.method,
+    method: request.method,
     headers: headers,
   };
 
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    fetchOptions.body = req.body;
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    fetchOptions.body = request.body;
     fetchOptions.duplex = 'half';
   }
 
@@ -30,3 +28,7 @@ export default async function handler(req) {
     headers: response.headers,
   });
 }
+
+export const GET = proxy;
+export const POST = proxy;
+export const OPTIONS = proxy;
