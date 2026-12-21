@@ -1,5 +1,5 @@
 export const config = {
-  runtime: 'edge',
+  maxDuration: 300,
 };
 
 export default async function handler(req) {
@@ -12,11 +12,17 @@ export default async function handler(req) {
   headers.delete('x-real-ip');
   headers.delete('x-vercel-ip-country');
 
-  const response = await fetch(targetUrl, {
+  const fetchOptions = {
     method: req.method,
     headers: headers,
-    body: req.body,
-  });
+  };
+
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    fetchOptions.body = req.body;
+    fetchOptions.duplex = 'half';
+  }
+
+  const response = await fetch(targetUrl, fetchOptions);
 
   return new Response(response.body, {
     status: response.status,
